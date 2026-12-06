@@ -235,7 +235,12 @@ extra_css = '''
 .article-topic-box a{color:var(--navy);font-weight:600;text-decoration:none}
 .article-topic-box a:hover{color:var(--gold)}
 '''
-write_page('assets/site.css', STYLE + extra_css)
+# STYLE 末尾的移动端媒体查询块未闭合，直接拼接会把 extra_css 吞进 @media(max-width:640px)，
+# 导致专题导航、专题页、面包屑在桌面端完全失去样式。这里补上闭合括号并基于完整 CSS 计算版本号。
+FULL_CSS = STYLE + '\n}\n' + extra_css
+CSS_VER = hashlib.md5(FULL_CSS.encode()).hexdigest()[:8]
+CSS_HREF = f'/assets/site.css?v={CSS_VER}'
+write_page('assets/site.css', FULL_CSS)
 route_map = json.dumps({str(a['id']): a['url'] for a in articles}, ensure_ascii=False, separators=(',', ':'))
 write_page('assets/legacy-route.js',
            "// 旧哈希路由兼容：仅用于把历史收藏链接跳转到新的静态文章 URL，不再承载内容\n"
